@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Preview Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin-top: 30px;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #4a6cf7, #6a79f6);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .input-section {
+            padding: 25px;
+            background-color: #f9f9f9;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .input-group {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px 0 0 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #6a79f6;
+        }
+        
+        button {
+            background: #4a6cf7;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #3a5cd8;
+        }
+        
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .example-btn {
+            background: #e9ecf7;
+            color: #4a6cf7;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .example-btn:hover {
+            background: #dce1f5;
+            transform: translateY(-2px);
+        }
+        
+        .preview-section {
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .preview-container {
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+            position: relative;
+            height: 500px;
+        }
+        
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .loader {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4a6cf7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        
+        .error-message {
+            display: none;
+            color: #e74c3c;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #fdecea;
+            border-radius: 8px;
+        }
+        
+        .hint {
+            margin-top: 15px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        footer {
+            margin-top: 30px;
+            color: white;
+            text-align: center;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Website Preview Generator</h1>
+            <p class="description">Enter a URL to generate a live preview of any website</p>
+        </header>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <input type="text" id="url-input" placeholder="Enter website URL (e.g., https://github.com)">
+                <button id="generate-btn">Generate Preview</button>
+            </div>
+            
+            <div class="examples">
+                <p>Try these examples:</p>
+                <button class="example-btn" data-url="https://github.com">GitHub</button>
+                <button class="example-btn" data-url="https://stackoverflow.com">Stack Overflow</button>
+                <button class="example-btn" data-url="https://medium.com">Medium</button>
+                <button class="example-btn" data-url="https://news.ycombinator.com">Hacker News</button>
+            </div>
+        </div>
+        
+        <div class="preview-section">
+            <div class="preview-container">
+                <div class="loader" id="loader"></div>
+                <iframe id="preview-frame" sandbox="allow-same-origin allow-scripts"></iframe>
+            </div>
+            
+            <div class="error-message" id="error-message">
+                Unable to load the website preview. Please check the URL and try again.
+            </div>
+            
+            <p class="hint">Note: Some websites may not allow embedding due to their security policies (X-Frame-Options).</p>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Website Preview Generator &copy; 2023</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlInput = document.getElementById('url-input');
+            const generateBtn = document.getElementById('generate-btn');
+            const previewFrame = document.getElementById('preview-frame');
+            const loader = document.getElementById('loader');
+            const errorMessage = document.getElementById('error-message');
+            const exampleButtons = document.querySelectorAll('.example-btn');
+            
+            // Function to generate preview
+            function generatePreview(url) {
+                // Show loader
+                loader.style.display = 'block';
+                errorMessage.style.display = 'none';
+                
+                // Validate URL
+                if (!isValidUrl(url)) {
+                    showError('Please enter a valid URL (e.g., https://example.com)');
+                    return;
+                }
+                
+                // Set iframe source
+                previewFrame.onload = function() {
+                    loader.style.display = 'none';
+                };
+                
+                previewFrame.onerror = function() {
+                    showError('Failed to load the website. It may not allow embedding.');
+                };
+                
+                previewFrame.src = url;
+            }
+            
+            // Function to validate URL
+            function isValidUrl(string) {
+                try {
+                    const url = new URL(string);
+                    return url.protocol === 'http:' || url.protocol === 'https:';
+                } catch (_) {
+                    return false;
+                }
+            }
+            
+            // Function to show error
+            function showError(message) {
+                loader.style.display = 'none';
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+            
+            // Event listener for generate button
+            generateBtn.addEventListener('click', function() {
+                const url = urlInput.value.trim();
+                if (url) {
+                    generatePreview(url);
+                } else {
+                    showError('Please enter a URL');
+                }
+            });
+            
+            // Event listeners for example buttons
+            exampleButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const url = this.getAttribute('data-url');
+                    urlInput.value = url;
+                    generatePreview(url);
+                });
+            });
+            
+            // Initialize with GitHub
+            urlInput.value = 'https://github.com';
+            generatePreview('https://github.com');
+        });
+    </script>
+</body>
+</html>
